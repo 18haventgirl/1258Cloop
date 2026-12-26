@@ -12,8 +12,13 @@ export interface FoodExchangeExamples {
 }
 
 export interface PlanResult {
+  /** Mifflin–St Jeor 静息能量消耗估算值，沿用旧版字段名。 */
   bmr: number;
   tdee: number;
+  weeklyCalories: number;
+  averageCalories: number;
+  /** 日均摄入减去估算日消耗（kcal/天），负数表示估算缺口。 */
+  energyBalance: number;
   dailyBaseCarbs: number;
   dailyBaseFat: number;
   dailyProtein: number;

@@ -1,33 +1,35 @@
-﻿import Card from '../ui/Card';
+import { TriangleAlert } from 'lucide-react';
 import { PlanResult } from '../../types/result';
+import { balance } from '../../lib/planView';
 import { formatNumber } from '../../lib/utils/format';
 
-interface SummaryCardsProps {
-  result: PlanResult;
+export function Warnings({ warnings }: { warnings: string[] }) {
+  return warnings.length ? (
+    <aside className="cautions">
+      <TriangleAlert size={19} />
+      <div>{warnings.map(item => <p key={item}>{item}</p>)}</div>
+    </aside>
+  ) : null;
 }
 
-const SummaryCards = ({ result }: SummaryCardsProps) => {
-  const items = [
-    { label: 'BMR', value: `${formatNumber(result.bmr)} kcal` },
-    { label: 'TDEE', value: `${formatNumber(result.tdee)} kcal` },
-    { label: '每日基础碳水', value: `${formatNumber(result.dailyBaseCarbs)} g` },
-    { label: '每日基础脂肪', value: `${formatNumber(result.dailyBaseFat)} g` },
-    { label: '每日固定蛋白质', value: `${formatNumber(result.dailyProtein)} g` }
+export default function SummaryCards({ result }: { result: PlanResult }) {
+  const stats = [
+    ['静息消耗 · REE', formatNumber(result.bmr)],
+    ['每日总消耗 · TDEE', formatNumber(result.tdee)],
+    ['日均摄入', formatNumber(result.averageCalories)],
+    ['日均摄入 − 消耗', balance(result.energyBalance)]
   ];
-
   return (
-    <Card className="p-6 sm:p-8">
-      <h2 className="text-lg font-semibold text-slate-900">基础代谢与消耗</h2>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {items.map((item) => (
-          <div key={item.label} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs text-slate-500">{item.label}</p>
-            <p className="mt-2 text-lg font-semibold text-slate-900">{item.value}</p>
+    <section className="panel energy-panel" aria-label="能量估算">
+      <dl className="energy-stats">
+        {stats.map(([name, value]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{value} <small>kcal</small></dd>
           </div>
         ))}
-      </div>
-    </Card>
+      </dl>
+      <Warnings warnings={result.warnings} />
+    </section>
   );
-};
-
-export default SummaryCards;
+}

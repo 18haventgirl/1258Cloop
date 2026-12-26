@@ -10,6 +10,14 @@ import { UserInput } from '../../types/user';
 import { MacroDay, PlanResult } from '../../types/result';
 import { calculateBMR, calculateTDEE } from './metabolism';
 
+const daysPerWeek = weeklyDayCounts.high + weeklyDayCounts.medium + weeklyDayCounts.low;
+
+// 排除小数乘除产生的浮点尾差，避免把实际持平的热量标为缺口。
+const calorieDifference = (intake: number, reference: number) => {
+  const difference = intake - reference;
+  return Math.abs(difference) < 1e-9 ? 0 : difference;
+};
+
 /**
  * 每日基础碳水（克）
  */
@@ -40,13 +48,13 @@ export const calculateWeeklyMacros = (
   dailyProtein: number
 ) => {
   return {
-    weeklyCarbs: dailyCarbsBase * 7,
-    weeklyFat: dailyFatBase * 7,
-    weeklyProtein: dailyProtein * 7
+    weeklyCarbs: dailyCarbsBase * daysPerWeek,
+    weeklyFat: dailyFatBase * daysPerWeek,
+    weeklyProtein: dailyProtein * daysPerWeek
   };
 };
 
-export const calculateDayCalories = (day: MacroDay): number => {
+export const calculateDayCalories = (day: MacroDay | Omit<MacroDay, 'calories'>): number => {
   return day.carbs * kcalPerMacro.carbs + day.protein * kcalPerMacro.protein + day.fat * kcalPerMacro.fat;
 };
 
@@ -55,40 +63,20 @@ export const calculateCarbCycleDays = (
   weeklyFat: number,
   dailyProtein: number
 ) => {
-  const highCarbDayCarbs = (weeklyCarbs * weeklyCarbRatios.high) / weeklyDayCounts.high;
-  const mediumCarbDayCarbs = (weeklyCarbs * weeklyCarbRatios.medium) / weeklyDayCounts.medium;
-  const lowCarbDayCarbs = (weeklyCarbs * weeklyCarbRatios.low) / weeklyDayCounts.low;
-
-  const highCarbDayFat = (weeklyFat * weeklyFatRatios.high) / weeklyDayCounts.high;
-  const mediumCarbDayFat = (weeklyFat * weeklyFatRatios.medium) / weeklyDayCounts.medium;
-  const lowCarbDayFat = (weeklyFat * weeklyFatRatios.low) / weeklyDayCounts.low;
-
-  const highDay: MacroDay = {
-    carbs: highCarbDayCarbs,
-    protein: dailyProtein,
-    fat: highCarbDayFat,
-    calories: 0
+  const dayFor = (type: keyof typeof weeklyDayCounts): MacroDay => {
+    const macros = {
+      carbs: (weeklyCarbs * weeklyCarbRatios[type]) / weeklyDayCounts[type],
+      fat: (weeklyFat * weeklyFatRatios[type]) / weeklyDayCounts[type],
+      protein: dailyProtein
+    };
+    return { ...macros, calories: calculateDayCalories(macros) };
   };
 
-  const mediumDay: MacroDay = {
-    carbs: mediumCarbDayCarbs,
-    protein: dailyProtein,
-    fat: mediumCarbDayFat,
-    calories: 0
+  return {
+    highDay: dayFor('high'),
+    mediumDay: dayFor('medium'),
+    lowDay: dayFor('low')
   };
-
-  const lowDay: MacroDay = {
-    carbs: lowCarbDayCarbs,
-    protein: dailyProtein,
-    fat: lowCarbDayFat,
-    calories: 0
-  };
-
-  highDay.calories = calculateDayCalories(highDay);
-  mediumDay.calories = calculateDayCalories(mediumDay);
-  lowDay.calories = calculateDayCalories(lowDay);
-
-  return { highDay, mediumDay, lowDay };
 };
 
 export const generateCarbCyclePlan = (input: UserInput): Omit<PlanResult, 'foodExchangeExamples'> => {
@@ -111,9 +99,41 @@ export const generateCarbCyclePlan = (input: UserInput): Omit<PlanResult, 'foodE
     dailyProtein
   );
 
+  // 按周总量计算，避免把三类日简单平均或累计显示值的舍入误差。
+  const weeklyCalories = calculateDayCalories({
+    carbs: weeklyCarbs,
+    fat: weeklyFat,
+    protein: weeklyProtein
+  });
+  const averageCalories = weeklyCalories / daysPerWeek;
+  const energyBalance = calorieDifference(averageCalories, tdee);
+
+  const warnings: string[] = [];
+  // 参照 NIDDK 规划器的低摄入提醒，1000 kcal 不是个人的安全摄入目标。
+  // https://www.niddk.nih.gov/bwp
+  const lowIntakeDays = Object.entries({ 高碳日: highDay, 中碳日: mediumDay, 低碳日: lowDay })
+    .filter(([, day]) => calorieDifference(day.calories, 1000) < 0)
+    .map(([name]) => name);
+  if (lowIntakeDays.length) {
+    warnings.push(
+      `${lowIntakeDays.join('、')}的摄入量低于 1,000 kcal，可能难以满足营养需求。请勿直接照此进食，建议咨询医生或注册营养师。`
+    );
+  } else if (calorieDifference(averageCalories, bmr) < 0) {
+    warnings.push('日均摄入低于估算的静息能量消耗。请复核输入，并与专业人士确认摄入量。');
+  }
+  if (energyBalance >= 0) {
+    warnings.push('日均摄入达到或超过估算的每日总消耗，按此估算没有热量缺口。');
+  }
+  if (input.age < 19 || input.age > 78) {
+    warnings.push('你的年龄超出该静息代谢公式原研究的 19–78 岁范围，估算结果需谨慎解读。');
+  }
+
   return {
     bmr,
     tdee,
+    weeklyCalories,
+    averageCalories,
+    energyBalance,
     dailyBaseCarbs,
     dailyBaseFat,
     dailyProtein,
@@ -124,10 +144,10 @@ export const generateCarbCyclePlan = (input: UserInput): Omit<PlanResult, 'foodE
     mediumDay,
     lowDay,
     notes: [
-      '碳循环的核心是碳水与脂肪的反向波动，蛋白质保持固定。',
-      '高碳日与低碳日总热量尽量接近，但仍会存在自然差异。',
-      '这是减脂起始模板，后续需结合体重与状态微调。'
+      '本模板按体重和所选系数计算，碳水与脂肪反向分配，蛋白质每天相同。',
+      '每日热量可能不同。活动系数仅用于估算消耗，不会自动调整摄入量。',
+      '估算结果仅供参考，不能代替个体化营养建议。'
     ],
-    warnings: []
+    warnings
   };
 };

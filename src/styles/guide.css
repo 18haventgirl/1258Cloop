@@ -1,0 +1,18 @@
+.container-page.guide { max-width: 880px; }
+.guide .panel { margin-top: 20px; }
+.guide h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 21px; }
+.guide .panel a, .guide h2 svg { color: var(--blue); }
+.guide .panel a { text-decoration: underline; text-underline-offset: 3px; }
+.guide h3 { font-size: 17px; margin: 22px 0 10px; }
+.guide p, .guide table { color: var(--text); font-size: 15px; line-height: 1.9; }
+.guide p + p { margin-top: 12px; }
+.guide table { text-align: left; width: 100%; margin-block: 15px; }
+.guide th, .guide td { padding: 8px; border-bottom: 1px solid var(--line); }
+.guide th { font-weight: 600; }
+.guide .formula { padding: 16px; border-radius: 15px; background: var(--soft); color: var(--ink); }
+@media(max-width: 520px) {
+  .guide .page-title h1 { font-size: 24px; }
+  .guide .page-title a { font-size: 13px; min-height: 38px; padding: 9px 14px; }
+  .guide h2 { font-size: 18px; }
+  .guide p, .guide table { font-size: 14px; }
+}

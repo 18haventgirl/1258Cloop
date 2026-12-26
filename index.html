@@ -1,24 +1,22 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>1258碳循环计算器｜在线生成高碳低碳中碳减脂计划</title>
-    <meta
-      name="description"
-      content="在线生成碳循环减脂计划，计算基础代谢BMR、TDEE、高碳日、中碳日、低碳日三大营养素与总热量，适合中文健身用户使用。"
-    />
-    <meta property="og:title" content="1258碳循环计算器" />
-    <meta
-      property="og:description"
-      content="在线生成碳循环减脂计划，计算基础代谢BMR、TDEE与三大营养素分配。"
-    />
+    <title>1258 碳循环计算器｜一周营养规划与食物速查</title>
+    <meta name="description" content="估算静息能量消耗和每日总消耗，查看高、中、低碳日的营养分配，按重量查询食物热量和营养成分。" />
+    <meta property="og:title" content="1258 碳循环计算器" />
+    <meta property="og:description" content="估算能量消耗，规划每周营养分配，按重量查询食物营养。" />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" />
+    <script>
+      try {
+        if (localStorage.getItem('1258-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

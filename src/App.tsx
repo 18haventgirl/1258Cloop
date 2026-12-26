@@ -1,4 +1,5 @@
-﻿import { Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import HomePage from './pages/HomePage';
@@ -7,11 +8,18 @@ import ResultPage from './pages/ResultPage';
 import DisclaimerPage from './pages/DisclaimerPage';
 import NotFoundPage from './pages/NotFoundPage';
 
-const App = () => {
+export default function App() {
+  const location = useLocation();
+  useEffect(() => {
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [location]);
+
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="app-shell">
       <Navbar />
-      <main className="flex-1">
+      <main id="main">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/calculator" element={<CalculatorPage />} />
@@ -23,6 +31,4 @@ const App = () => {
       <Footer />
     </div>
   );
-};
-
-export default App;
+}

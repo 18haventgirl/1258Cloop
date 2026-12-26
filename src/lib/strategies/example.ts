@@ -1,4 +1,4 @@
-﻿import { UserInput } from '../../types/user';
+import { UserInput } from '../../types/user';
 import { generatePlan } from './defaultStrategy';
 
 export const sampleInput: UserInput = {
@@ -9,8 +9,7 @@ export const sampleInput: UserInput = {
   activityLevel: 'moderate',
   trainingLevel: 'intermediate',
   bodyType: 'mesomorph',
-  fatFactor: 1.0,
-  goal: 'fat_loss'
+  fatFactor: 1.0
 };
 
 export const getSampleOutput = () => generatePlan(sampleInput);

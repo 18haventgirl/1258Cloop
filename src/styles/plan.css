@@ -1,0 +1,126 @@
+.page-title, .section-title, .section-title h2, .calculator h2, .plan h2, .day-grid h3, .macro-line, .day-totals, .exchange-grid > div, .clear {
+  display: flex; align-items: center;
+}
+.page-title, .section-title { justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.page-title p { margin-top: 9px; color: var(--text); font-size: 15px; line-height: 1.7; }
+.page-title .text-link { font-size: 15px; }
+.section-title h2, .calculator h2, .plan h2 { font-size: 21px; gap: 10px; }
+.section-title h2 svg, .calculator h2 svg, .plan h2 svg, .empty-icon { color: var(--blue); }
+.section-title > span { font-size: 14px; color: var(--text); }
+.empty-icon { margin: 0 auto 22px; }
+.plan { display: grid; gap: 20px; grid-template-columns: minmax(0,1fr); }
+.energy-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.energy-stats > div + div { border-left: 1px solid var(--line); padding-left: 13%; }
+.energy-stats dt { font-size: 14px; color: var(--text); }
+.energy-stats dd { font-size: clamp(22px,2.3vw,32px); font-weight: 680; letter-spacing: -.03em; margin-top: 4px; }
+.energy-stats small { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.energy-stats div:nth-child(3) dd { color: var(--blue); }
+.cautions { color: var(--warn); background: var(--warn-bg); margin-top: 17px; padding: 12px 16px; border-radius: 14px; font-size: 14px; line-height: 1.7; display: flex; gap: 10px; }
+.cautions svg { flex: none; margin-top: 3px; }
+.plan-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+.weekly { display: flex; flex-direction: column; }
+.week { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; flex: 1; margin: 25px 0 20px; }
+.high { --tone: #168aff; }
+.medium { --tone: #16baaf; }
+.low { --tone: #9772fc; }
+.week button {
+  display: flex; flex-direction: column; align-items: center; padding: 16px 0;
+  justify-content: flex-end; color: var(--text); font-size: 14px; border-radius: 16px;
+  border: 1px solid transparent; background: var(--soft);
+}
+.week [aria-pressed=true], .week button:hover { border-color: var(--tone); background: color-mix(in srgb,var(--tone) 11%,transparent); }
+.week button > span:first-child { margin-bottom: auto; padding-bottom: 14px; }
+.week button i { display: block; width: 44%; max-width: 32px; background: linear-gradient(180deg, color-mix(in srgb,var(--tone) 73%,white),var(--tone)); border-radius: 9px; }
+.week strong { margin-top: 12px; color: var(--ink); }
+.week-kcal { margin-top: 3px; font-size: 13px; }
+.day-totals { padding-block: 17px; border-bottom: 1px solid var(--line); margin-bottom: 13px; }
+.day-totals > div { flex: 1; color: var(--text); font-size: 14px; }
+.day-totals .dot { margin: 0 6px 2px 0; }
+.day-totals b { color: var(--ink); display: block; font-size: 19px; font-weight: 630; margin-top: 3px; }
+.exchange h3 { font-size: 16px; }
+.exchange .day-totals + .section-title { margin-bottom: 7px; gap: 7px; }
+.exchange-switch { background: var(--soft); border-radius: 18px; padding: 3px; display: flex; }
+.exchange-switch button { padding: 5px 10px; font-size: 13px; border-radius: 16px; color: var(--text); }
+.exchange-switch [aria-pressed=true] { background: var(--field); color: var(--blue); box-shadow: var(--small-shadow); font-weight: 600; }
+.exchange-grid { margin-top: 7px; }
+.exchange-grid > div { gap: 12px; padding: 5px 0; font-size: 14px; }
+.exchange-grid img { width: 44px; }
+.exchange-grid small { display: block; font-size: 12px; color: var(--muted); }
+.exchange-grid strong { margin-left: auto; font-size: 15px; font-weight: 600; }
+.day-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 23px 0 18px; gap: 16px; }
+.day-grid section { padding: 18px; background: var(--soft); border-radius: 18px; }
+.day-grid h3 { font-size: 16px; gap: 8px; }
+.day-grid h3 span { margin-left: auto; font-weight: 600; }
+.macro-line { font-size: 14px; color: var(--text); margin-top: 16px; }
+.macro-line strong { color: var(--ink); width: 64px; text-align: right; font-weight: 550; }
+.track { flex: 1; height: 7px; background: var(--line); border-radius: 10px; margin: 0 8px 0 auto; max-width: calc(100% - 128px); }
+.track i { background: var(--tone); height: 100%; display: block; border-radius: 10px; }
+.notes { color: var(--text); font-size: 14px; line-height: 1.75; }
+.notes a { margin-top: 6px; }
+.clear { color: var(--danger); font-size: 14px; gap: 5px; margin-left: auto; padding: 8px; }
+.manual-copy { border: 1px solid var(--line); padding: 16px; border-radius: 16px; min-height: 220px; width: 100%; background: var(--field); }
+@media(max-width:1100px) {
+  .plan .panel { padding: 23px; }
+  .plan-grid { grid-template-columns: 1.12fr 1fr; gap: 16px; }
+  .week { gap: 3px; }
+  .day-grid { gap: 10px; }
+  .day-grid section { padding: 15px; }
+}
+@media(max-width:900px) {
+  .plan-grid { grid-template-columns: 1fr; }
+  .day-grid { grid-template-columns: minmax(0,1fr); }
+  .energy-stats > div + div { padding-left: 6%; }
+  .energy-stats dd { font-size: 20px; }
+}
+@media(max-width:700px) {
+  .page-title p { font-size: 14px; }
+  .plan .page-title { flex-wrap: nowrap; }
+  .plan .page-title .btn-primary { font-size: 13px; min-height: 41px; flex-shrink: 0; padding: 8px 14px; }
+  .plan .page-title h1 { font-size: 27px; }
+  .plan .page-title p { font-size: 13px; }
+  .section-title h2, .calculator h2, .plan h2 { font-size: 18px; gap: 7px; }
+  .section-title h2 svg, .calculator h2 svg, .plan h2 svg { width: 20px; }
+  .section-title > span { font-size: 13px; }
+  .plan { gap: 15px; }
+  .plan .panel { padding: 20px 16px; }
+  .energy-stats { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 18px; }
+  .energy-stats > div:nth-child(odd) { border: 0; padding: 0; }
+  .energy-stats dt, .energy-stats small { font-size: 12px; }
+  .cautions { font-size: 13px; padding: 10px; gap: 6px; }
+  .week { margin: 18px 0 14px; }
+  .week button { padding: 10px 0; font-size: 12px; border-radius: 11px; }
+  .week-kcal { font-size: 11px; }
+  .exchange-grid > div { gap: 7px; }
+  .exchange-grid strong { font-size: 14px; }
+  .day-totals b { font-size: 17px; }
+  .plan .actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .plan .actions button { justify-content: center; padding-inline: 8px; font-size: 14px; margin: 0; }
+}
+@media(max-width:380px) {
+  .exchange-switch button { padding: 5px 7px; font-size: 12px; }
+  .exchange h3 { font-size: 14px; }
+  .exchange-grid img { width: 30px; }
+  .exchange-grid small { font-size: 11px; }
+  .energy-stats dd { font-size: 18px; }
+  .energy-stats small { font-size: 11px; }
+  .plan .page-title .btn-primary svg { display: none; }
+  .week-kcal { font-size: 10px; }
+}
+@media print {
+  .plan { gap: 10px; padding: 0; }
+  .plan .panel { padding: 12px; }
+  .plan-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .day-grid { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .day-grid h3, .day-grid h3 span, .macro-line, .energy-stats dt { font-size: 12px; }
+  .day-grid section { padding: 6px; }
+  .week { gap: 2px; }
+  .week button { font-size: 12px; }
+  .exchange-switch button[aria-pressed=false] { display: none; }
+  .week button i, .track i { print-color-adjust: exact; }
+  .energy-stats { grid-template-columns: repeat(4,1fr); }
+  .energy-stats dd { font-size: 17px; }
+  .energy-stats > div + div { padding-left: 4%; }
+  .exchange-grid > div { font-size: 12px; padding: 2px 0; gap: 6px; }
+  .exchange-grid strong { font-size: 13px; }
+  .cautions { color: var(--ink); }
+}

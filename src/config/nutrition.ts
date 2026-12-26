@@ -1,4 +1,5 @@
 ﻿import { ActivityLevel, BodyType, TrainingLevel } from '../types/user';
+import { exchangeFoods } from './foods';
 
 export const activityMultipliers: Record<ActivityLevel, number> = {
   sedentary: 1.2,
@@ -46,7 +47,7 @@ export const kcalPerMacro = {
 } as const;
 
 export const foodCarbDensityPer100g = {
-  rice: 25,
-  mantou: 50,
-  pumpkin: 4.4
+  rice: exchangeFoods.rice.carbs,
+  mantou: exchangeFoods.mantou.carbs,
+  pumpkin: exchangeFoods.pumpkin.carbs
 } as const;

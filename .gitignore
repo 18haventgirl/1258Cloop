@@ -5,3 +5,8 @@
 .vite
 .env
 .env.*
+/output/
+/.playwright-cli/
+/.wrangler/
+.dev.vars
+.dev.vars.*

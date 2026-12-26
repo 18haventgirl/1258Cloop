@@ -2,7 +2,8 @@
 import { UserInput } from '../../types/user';
 
 /**
- * Mifflin-St Jeor 公式计算 BMR。
+ * Mifflin–St Jeor 简化公式估算静息能量消耗（REE），保留原 API 名。
+ * https://pubmed.ncbi.nlm.nih.gov/2305711/
  */
 export const calculateBMR = (input: Pick<UserInput, 'gender' | 'weight' | 'height' | 'age'>): number => {
   const { gender, weight, height, age } = input;
@@ -11,7 +12,7 @@ export const calculateBMR = (input: Pick<UserInput, 'gender' | 'weight' | 'heigh
 };
 
 /**
- * 基于活动水平计算 TDEE。
+ * 项目预设的活动系数只用于粗估 TDEE。
  */
 export const calculateTDEE = (
   bmr: number,

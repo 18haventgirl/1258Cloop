@@ -1,139 +1,54 @@
-﻿# 1258 碳循环计算器
+# 1258 碳循环计算器
 
-中文健身工具站，面向减脂用户，生成高碳/中碳/低碳碳循环计划。
+[在线使用](https://1258cloop.pages.dev/) · [查看示例](https://1258cloop.pages.dev/result?example=1)
 
----
+中文单页应用，可估算每日消耗、比较三类碳水日，并按可食重量查询 24 种食物的营养数据。计算在浏览器内完成，无需账户和后端。
 
-## 你能做什么
-- 计算 BMR 与 TDEE
-- 输出每日基础碳水、脂肪、固定蛋白质
-- 生成高碳/中碳/低碳日宏量与热量
-- 给出每周碳循环安排说明
-- 提供食物碳水换算示例
-- 一键复制结果 / 导出 JSON
+## 本地使用
 
----
+在 Node.js 环境中，使用仓库的锁文件安装依赖。开发时使用以下命令。
 
-## 使用方式（推荐）
-### 在线使用
-部署完成后，直接访问 Cloudflare Pages 给你的网址即可。
-
-### 本地使用
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
-然后打开终端提示的地址（通常是 `http://localhost:5173`）。
 
-> 说明：这是单页应用（SPA），不要双击 `index.html` 打开。
+打开终端给出的网址，通常是 `http://localhost:5173/`。仓库根目录的 `index.html` 需要 Vite 处理。
 
----
+| 命令 | 用途 |
+| --- | --- |
+| `npm test -- --run` | 运行一次全部 Vitest 测试 |
+| `npm run typecheck` | 检查应用、测试和构建配置的 TypeScript 类型 |
+| `npm run build` | 先检查类型，再将生产构建写入 `dist/` |
+| `npm run preview` | 在本地预览生产构建，默认端口 4173 |
 
-## 本地开发与调试（详细步骤）
+## 页面和数据
 
-### 1. 安装依赖
-```bash
-npm install
-```
+- 首页 `/` 可以进入计算器或查看示例。`/#foods` 支持分类、别名搜索、排序、分页及按实际重量换算。每行可以打开原始数据来源。
+- 计算器 `/calculator` 初次打开时填入示例。请先修改为自己的信息。调整活动水平只会改变消耗估算，调整体重和营养系数会改变摄入估算。
+- 计划页 `/result` 可点选星期，查看每日热量与营养素。等量碳水换算可选择 25 g、50 g 或当天全部碳水。三种食物是替代示例，不能相加当作食谱。
+- 示例 `/result?example=1` 独立于个人计划。生成个人计划后，浏览器只保存输入。再次打开时从有效输入重新计算，清除记录会移除本地输入。
+- 使用说明 `/disclaimer` 列出公式、数据来源、适用范围与局限。
 
-### 2. 启动开发服务器
-```bash
-npm run dev
-```
-- 终端会输出本地访问地址
-- 修改代码会自动热更新
+## 计算依据
 
-### 3. 构建生产版本
-```bash
-npm run build
-```
-构建产物会输出到 `dist/`。
+静息能量消耗使用 [Mifflin–St Jeor 简化公式](https://pubmed.ncbi.nlm.nih.gov/2305711/)，兼容旧版 JSON 字段名 `bmr`。估算总消耗为静息能量消耗乘以项目预设的活动系数。营养目标由体重乘以所选系数得到。旧版输入字段 `bodyType` 和 `trainingLevel` 仅作为选择碳水、蛋白质系数的兼容键。
 
-### 4. 本地预览生产构建
-```bash
-npm run preview
-```
-默认地址：`http://localhost:4173`
+| 日类型 | 天数 | 占全周碳水 | 占全周脂肪 |
+| --- | ---: | ---: | ---: |
+| 高碳 | 2 | 50% | 15% |
+| 中碳 | 3 | 35% | 35% |
+| 低碳 | 2 | 15% | 50% |
 
-### 5. 运行测试
-```bash
-npm run test
-```
+蛋白质每天相等。按每克碳水 4 kcal、蛋白质 4 kcal、脂肪 9 kcal 计算热量。日均摄入按周总量除以 7 计算。导出的 `energyBalance` 为日均摄入减去估算的每日总消耗。能量差为负不代表此摄入量适合个人。结果页与导出会标注低摄入、无估算缺口和公式适用年龄等提醒。
 
----
+食物速查和计划换算共用 [食物数据](src/config/foods.ts)。数据来自[中国疾控中心营养与健康所](https://nlc.chinanutri.cn/fq/)和 [USDA FoodData Central](https://fdc.nal.usda.gov/)。能量以来源值为准，单位换算采用 [1 kcal = 4.184 kJ](https://www.nist.gov/glossary-term/19621)。食物图片由 AI 生成，仅作为识别示意。中国食物成分表的[原始条目](https://nlc.chinanutri.cn/fq/foodinfo/287.html)声明未经许可不得用于商业目的。
 
-## Cloudflare Pages 部署（详细、舒适版）
+本工具面向 18–80 岁成年人，系数与周分配是规划模板，无法替代医疗或个体化营养建议。未成年人及孕期、哺乳期人群不适用。
 
-> 目标：让网站上线，并能稳定访问 `/calculator`、`/result` 等子路由。
+## Cloudflare Pages 与其他静态托管
 
-### A. 连接 Git 仓库（推荐）
-1. 打开 Cloudflare 控制台，进入 `Pages`。
-2. 点击 `Create a project`。
-3. 选择 `Connect to Git`，然后选择你的仓库 `18haventgirl/1258Cloop`。
-4. 构建配置填写如下：
-   - Framework preset：`None`（没有 Vite 就选 None）
-   - Build command：`npm run build`
-   - Build output directory：`dist`
-   - Root directory：留空
-5. 点击 `Save and Deploy`，等待构建完成。
-6. 成功后会得到一个默认域名，点击即可访问。
-
-### B. 本地构建后上传（不推荐，但也可用）
-1. 本地执行 `npm run build`
-2. 上传 `dist/` 目录内容到你的静态托管服务
-3. 配置 SPA 重定向（见下文）
-
----
-
-## SPA 刷新说明（重要）
-本项目使用 React Router，刷新或直链访问子路由时需要重定向到 `index.html`。
-
-已内置 Cloudflare Pages 规则：
-`public/_redirects`
-```
-/* /index.html 200
-```
-Cloudflare 会自动读取该文件，无需额外配置。
-
----
-
-## SEO 配置
-- 每页独立 title / description：`src/config/site.ts`
-- `public/robots.txt`
-- `public/sitemap.xml`
-
-部署后请记得修改：
-- `public/robots.txt` 和 `public/sitemap.xml` 中的域名（目前是 `https://example.com`）
-
----
-
-## 生产上线前检查清单
-- [ ] `npm run build` 成功
-- [ ] Cloudflare Pages 构建通过
-- [ ] `/calculator` 和 `/result` 刷新不会 404
-- [ ] favicon 正常显示
-- [ ] sitemap 和 robots 域名已替换
-
----
-
-## 常见问题
-
-### Q1：为什么打开 `index.html` 是空白？
-这是 SPA，内容由 JavaScript 动态渲染，必须通过开发服务器或部署后的站点访问。
-
-### Q2：刷新 `/result` 变 404？
-需要 SPA 重定向规则，本项目已在 `public/_redirects` 配置。
-
-### Q3：构建命令要写 `npm run build` 还是 `npm run pages:build`？
-本项目没有 `pages:build` 脚本，正确命令是：
-```
-npm run build
-```
-
----
-
-## 后续扩展建议
-- 提供多套策略模板（增肌、维持）
-- 支持目标体重与周期设定
-- 增加图表导出与分享卡片
-- 结合训练日历自动排程
+1. 连接 Git 仓库，选择需要部署的分支。构建命令填 `npm run build`，输出目录填 `dist`，根目录为项目根目录。也可以在本地构建后直接上传 `dist/` 的内容。
+2. 使用 [Cloudflare Pages 原生 SPA 回退](https://developers.cloudflare.com/pages/configuration/serving-pages/#single-page-application-spa-rendering)，保留根目录的 `index.html`，不放置顶层 `404.html`。在其他托管服务上请将未知页面路径回退到 `index.html`。
+3. 设置 `VITE_SITE_URL` 为公开站点根地址。构建时优先用它生成站点地图，未设置时读取 `CF_PAGES_URL`。本项目的预览域名统一指向 `1258cloop.pages.dev`。两者都没有时跳过生成。个人结果页不列入站点地图。
+4. 部署后检查 `/calculator`、`/result` 和 `/disclaimer` 直达及刷新，确认表单、静态图片、食物来源和导出操作可用。
