@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit --tsBuildInfoFile node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest",
+    "test:layout": "playwright test"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
@@ -21,6 +22,7 @@
     "zustand": "^4.5.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",

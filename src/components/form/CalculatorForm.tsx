@@ -19,31 +19,33 @@ const activityLabels = {
   very_high: '极高 · 高强度训练及重体力工作'
 };
 
-function Preview({result}: {result: PlanResult | null}) {
-  if (!result) return <p className="preview-missing" role="status">请检查输入，填好后会自动更新预览。</p>;
-  const { dailyBaseCarbs, dailyProtein, dailyBaseFat, averageCalories } = result;
+function ringFill(result: PlanResult) {
+  const { dailyBaseCarbs, dailyProtein, averageCalories } = result;
   const endCarbs = 100 * dailyBaseCarbs * kcalPerMacro.carbs / averageCalories;
   const endProtein = endCarbs + 100 * dailyProtein * kcalPerMacro.protein / averageCalories;
+  return 'conic-gradient(#168aff ' + endCarbs + '%, #ff8748 0 ' + endProtein + '%, #18bc95 0)';
+}
 
+function Preview({result}: {result: PlanResult | null}) {
+  const display = (value?: number) => value === undefined ? '—' : formatNumber(value);
   return (
     <>
       <div className="preview-graph">
-        <div className="macro-ring" style={{background: 'conic-gradient(#168aff ' + endCarbs + '%, #ff8748 0 ' + endProtein + '%, #18bc95 0)'}}>
-          <div>日均摄入<strong>{formatNumber(averageCalories)}</strong>kcal</div>
+        <div className="macro-ring" style={{background: result ? ringFill(result) : 'var(--soft)'}}>
+          <div>日均摄入<strong>{display(result?.averageCalories)}</strong>kcal</div>
         </div>
         <div>
-          <div className="carbs"><i className="dot" />碳水 <b>{formatNumber(dailyBaseCarbs)} g</b></div>
-          <div className="protein"><i className="dot" />蛋白质 <b>{formatNumber(dailyProtein)} g</b></div>
-          <div className="fat"><i className="dot" />脂肪 <b>{formatNumber(dailyBaseFat)} g</b></div>
+          <div className="carbs"><i className="dot" />碳水 <b>{display(result?.dailyBaseCarbs)} g</b></div>
+          <div className="protein"><i className="dot" />蛋白质 <b>{display(result?.dailyProtein)} g</b></div>
+          <div className="fat"><i className="dot" />脂肪 <b>{display(result?.dailyBaseFat)} g</b></div>
         </div>
       </div>
-      <p className="fine-print">圆环表示三大营养素的日均供能占比。</p>
+      <p className="fine-print" role="status">{result ? '圆环表示三大营养素的日均供能占比。' : '请检查输入，填好后会自动更新预览。'}</p>
       <dl className="preview-data">
-        <div><dt>静息消耗估算</dt><dd>{formatNumber(result.bmr)} kcal</dd></div>
-        <div><dt>每日总消耗估算</dt><dd>{formatNumber(result.tdee)} kcal</dd></div>
-        <div><dt>日均摄入 − 消耗</dt><dd>{balance(result.energyBalance)} kcal</dd></div>
+        <div><dt>静息消耗估算</dt><dd>{display(result?.bmr)} kcal</dd></div>
+        <div><dt>每日总消耗估算</dt><dd>{display(result?.tdee)} kcal</dd></div>
+        <div><dt>日均摄入 − 消耗</dt><dd>{result ? balance(result.energyBalance) : '—'} kcal</dd></div>
       </dl>
-      <Warnings warnings={result.warnings} />
     </>
   );
 }
@@ -53,10 +55,11 @@ export default function CalculatorForm() {
   const { input, setPlan } = usePlanStore();
   const { register, handleSubmit, watch, reset, formState: { errors, isSubmitting } } = useForm<CalculatorFormValues>({
     resolver: zodResolver(calculatorSchema),
-    mode: 'onBlur',
+    mode: 'onTouched',
     defaultValues: input ?? sampleInput
   });
   const parsed = calculatorSchema.safeParse(watch());
+  const result = parsed.success ? generatePlan(parsed.data) : null;
   const onSubmit = (values: CalculatorFormValues) => {
     setPlan(values, generatePlan(values));
     navigate('/result');
@@ -120,9 +123,10 @@ export default function CalculatorForm() {
       </div>
       <section className="panel preview">
         <h2><Activity/>实时预览</h2>
-        <Preview result={parsed.success ? generatePlan(parsed.data) : null} />
-        <button className="btn-primary" type="submit" disabled={isSubmitting}>生成一周计划 <ArrowRight size={19}/></button>
+        <Preview result={result} />
+        <button className="btn-primary" type="submit" disabled={isSubmitting} aria-describedby="preview-warnings">生成一周计划 <ArrowRight size={19}/></button>
         <p className="fine-print private"><LockKeyhole size={14}/>生成后仅在此浏览器保存，可在“我的计划”中清除。</p>
+        <div id="preview-warnings" aria-live="polite"><Warnings warnings={result?.warnings ?? []} /></div>
       </section>
     </form>
   );

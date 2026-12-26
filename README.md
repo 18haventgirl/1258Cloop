@@ -18,9 +18,12 @@ npm run dev
 | 命令 | 用途 |
 | --- | --- |
 | `npm test -- --run` | 运行一次全部 Vitest 测试 |
+| `npm run test:layout` | 在 4 种屏宽下检查连续点击、食物筛选、输入校验和计划切换时的位置变化 |
 | `npm run typecheck` | 检查应用、测试和构建配置的 TypeScript 类型 |
 | `npm run build` | 先检查类型，再将生产构建写入 `dist/` |
 | `npm run preview` | 在本地预览生产构建，默认端口 4173 |
+
+布局测试使用 Node.js 20 或更高版本。首次运行前用 `npx playwright install chromium --only-shell` 安装测试浏览器。测试会自动在本机 4175 端口启动临时服务。若需复测 WebKit，可运行 `npx playwright install webkit` 和 `npm run test:layout -- --browser=webkit`。
 
 ## 页面和数据
 

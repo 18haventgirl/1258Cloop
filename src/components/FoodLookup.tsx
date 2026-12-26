@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, ChevronLeft, ChevronRight, Minus, Plus, Search, SearchX, X, Utensils } from 'lucide-react';
 import { Food, foods, toKcal } from '../config/foods';
 import { formatNumber } from '../lib/utils/format';
@@ -18,6 +18,7 @@ function amount(food: Food, key: SortKey, grams: number) {
 }
 
 export default function FoodLookup() {
+  const tools = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<typeof categories[number]>('全部');
   const [weight, setWeight] = useState('100');
@@ -38,8 +39,9 @@ export default function FoodLookup() {
     setPage(1);
   };
   const changePage = (n: number) => {
+    if (n === page) return;
     setPage(n);
-    document.getElementById('foods')?.scrollIntoView();
+    tools.current?.scrollIntoView({ block: 'nearest' });
   };
   const adjust = (delta: number) => setWeight(String(valid ? Math.max(1, Math.min(9999, Number((grams + delta).toFixed(8)))) : 100));
 
@@ -47,14 +49,29 @@ export default function FoodLookup() {
     <section className="panel foods" id="foods" aria-labelledby="food-title">
       <div className="food-top">
         <h2 id="food-title"><Utensils aria-hidden="true" />食物营养速查</h2>
-        <label className="search">
+        <div className="search">
           <Search size={19} />
           <input type="search" aria-label="搜索食物" placeholder="搜索食物，如米饭、鸡胸肉"
             value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} />
-          {query && <button aria-label="清空搜索" onClick={() => { setQuery(''); setPage(1); }}><X size={17} /></button>}
-        </label>
+          <button aria-label="清空搜索" disabled={!query} onClick={() => { setQuery(''); setPage(1); }}><X size={17} /></button>
+        </div>
+        <select className="food-sort" aria-label="营养排序"
+          value={sort ? sort.key + (sort.descending ? '-' : '+') : ''}
+          onChange={({ target }) => {
+            const column = columns.find(([key]) => key === target.value.slice(0, -1));
+            setSort(column ? {key: column[0], descending: target.value.endsWith('-')} : undefined);
+            setPage(1);
+          }}>
+          <option value="">排序</option>
+          {columns.map(([key, name]) => (
+            <optgroup label={name} key={key}>
+              <option value={key + '-'}>{name} ↓</option>
+              <option value={key + '+'}>{name} ↑</option>
+            </optgroup>
+          ))}
+        </select>
       </div>
-      <div className="food-tools">
+      <div className="food-tools" ref={tools}>
         <div className="filters" role="group" aria-label="食物分类">
           {categories.map(item => (
             <button key={item} aria-pressed={category === item}
@@ -66,29 +83,14 @@ export default function FoodLookup() {
           <div className="stepper">
             <button onClick={() => adjust(-10)} disabled={valid && grams <= 1} aria-label="减少 10 克"><Minus size={15}/></button>
             <input id="weight-food" type="number" inputMode="decimal" min={1} max={9999} step="any" value={weight}
-              onChange={event => setWeight(event.target.value)} aria-invalid={!valid} aria-label="可食部重量（克）" />
+              onChange={event => setWeight(event.target.value)} aria-invalid={!valid} aria-describedby="portion-note" aria-label="可食部重量（克）" />
             <span>g</span>
             <button onClick={() => adjust(10)} disabled={valid && grams >= 9999} aria-label="增加 10 克"><Plus size={15}/></button>
           </div>
-          {weight !== '100' && <button className="text-link" onClick={() => setWeight('100')}>重置</button>}
-          <select className="food-sort" aria-label="营养排序"
-            value={sort ? sort.key + (sort.descending ? '-' : '+') : ''}
-            onChange={({ target }) => {
-              const column = columns.find(([key]) => key === target.value.slice(0, -1));
-              setSort(column ? {key: column[0], descending: target.value.endsWith('-')} : undefined);
-              setPage(1);
-            }}>
-            <option value="">排序</option>
-            {columns.map(([key, name]) => (
-              <optgroup label={name} key={key}>
-                <option value={key + '-'}>{name} ↓</option>
-                <option value={key + '+'}>{name} ↑</option>
-              </optgroup>
-            ))}
-          </select>
+          <button className="text-link" disabled={weight === '100'} title="重置为 100 g" onClick={() => setWeight('100')}>重置</button>
         </div>
       </div>
-      {!valid && <p className="field-error text-right" role="alert">请输入 1–9999 g 之间的重量</p>}
+      <p id="portion-note" className="field-error text-right" role="alert">{!valid && '请输入 1–9999 g 之间的重量'}</p>
       <table className="food-table">
         <caption className="sr-only">{valid ? '每 ' + grams + ' 克可食部营养成分' : '请填写食物重量'}</caption>
         <thead>

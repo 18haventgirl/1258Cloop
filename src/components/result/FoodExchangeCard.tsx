@@ -33,7 +33,10 @@ export default function FoodExchangeCard({result, selected}: {result: PlanResult
           ))}
         </div>
       </div>
-      <p className="fine-print">下列每份各含约 {formatNumber(carbs)} g 碳水。仅供比较，份量不相加，也不代表建议食量。</p>
+      <p className="fine-print">
+        下列每份各含约 <b>{formatNumber(carbs)} g</b> 碳水。<br />
+        仅供比较，份量不相加，也不代表建议食量。
+      </p>
       <div className="exchange-grid">
         {(['rice','mantou','pumpkin'] as const).map(key => {
           const food = exchangeFoods[key];

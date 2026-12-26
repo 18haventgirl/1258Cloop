@@ -9,6 +9,7 @@
 .section-title > span { font-size: 14px; color: var(--text); }
 .empty-icon { margin: 0 auto 22px; }
 .plan { display: grid; gap: 20px; grid-template-columns: minmax(0,1fr); }
+.plan > [role=status] { min-height: 1.75em; }
 .energy-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
 .energy-stats > div + div { border-left: 1px solid var(--line); padding-left: 13%; }
 .energy-stats dt { font-size: 14px; color: var(--text); }
@@ -36,17 +37,18 @@
 .day-totals { padding-block: 17px; border-bottom: 1px solid var(--line); margin-bottom: 13px; }
 .day-totals > div { flex: 1; color: var(--text); font-size: 14px; }
 .day-totals .dot { margin: 0 6px 2px 0; }
-.day-totals b { color: var(--ink); display: block; font-size: 19px; font-weight: 630; margin-top: 3px; }
+.day-totals b { color: var(--ink); display: block; font-size: 19px; font-weight: 630; margin-top: 3px; white-space: nowrap; }
 .exchange h3 { font-size: 16px; }
 .exchange .day-totals + .section-title { margin-bottom: 7px; gap: 7px; }
-.exchange-switch { background: var(--soft); border-radius: 18px; padding: 3px; display: flex; }
-.exchange-switch button { padding: 5px 10px; font-size: 13px; border-radius: 16px; color: var(--text); }
-.exchange-switch [aria-pressed=true] { background: var(--field); color: var(--blue); box-shadow: var(--small-shadow); font-weight: 600; }
+.exchange-switch { background: var(--soft); border-radius: 18px; padding: 3px; display: grid; grid-template-columns: repeat(3, 50px); }
+.exchange-switch button { padding-block: 5px; font-size: 13px; font-weight: 600; border-radius: 16px; color: var(--text); }
+.exchange-switch [aria-pressed=true] { background: var(--field); color: var(--blue); box-shadow: var(--small-shadow); }
+.exchange .fine-print b { color: var(--text); white-space: nowrap; }
 .exchange-grid { margin-top: 7px; }
 .exchange-grid > div { gap: 12px; padding: 5px 0; font-size: 14px; }
-.exchange-grid img { width: 44px; }
+.exchange-grid img { width: 44px; flex: none; }
 .exchange-grid small { display: block; font-size: 12px; color: var(--muted); }
-.exchange-grid strong { margin-left: auto; font-size: 15px; font-weight: 600; }
+.exchange-grid strong { margin-left: auto; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .day-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 23px 0 18px; gap: 16px; }
 .day-grid section { padding: 18px; background: var(--soft); border-radius: 18px; }
 .day-grid h3 { font-size: 16px; gap: 8px; }
@@ -97,7 +99,8 @@
   .plan .actions button { justify-content: center; padding-inline: 8px; font-size: 14px; margin: 0; }
 }
 @media(max-width:380px) {
-  .exchange-switch button { padding: 5px 7px; font-size: 12px; }
+  .exchange-switch { grid-template-columns: repeat(3, 44px); }
+  .exchange-switch button { font-size: 12px; }
   .exchange h3 { font-size: 14px; }
   .exchange-grid img { width: 30px; }
   .exchange-grid small { font-size: 11px; }
@@ -113,6 +116,7 @@
   .day-grid { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
   .day-grid h3, .day-grid h3 span, .macro-line, .energy-stats dt { font-size: 12px; }
   .day-grid section { padding: 6px; }
+  .exchange-switch { grid-template-columns: auto; }
   .week { gap: 2px; }
   .week button { font-size: 12px; }
   .exchange-switch button[aria-pressed=false] { display: none; }

@@ -43,7 +43,7 @@ export default function Navbar() {
             <BookOpen size={18} />使用说明
           </Link>
           <button className="glass circle" onClick={toggleTheme} aria-label={dark ? '切换浅色模式' : '切换深色模式'}>
-            {dark ? <Sun size={20} /> : <Moon size={19} />}
+            {dark ? <Sun size={20} /> : <Moon size={20} />}
           </button>
         </div>
       </div>
